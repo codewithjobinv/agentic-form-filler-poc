@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: poc
+  thymeleaf:
+    cache: false
+  ai:
+    openai:
+      api-key: ${GOOGLE_AI_API_KEY}
+      base-url: https://generativelanguage.googleapis.com/v1beta/openai/
+      chat:
+        options:
+          model: gemini-2.5-flash #gemini-2.0-flash-exp
+          
+
+app:
+  profile:
+    folder: profiles
+  ai:
+    provider: gemini
+  automation:
+    headless: false

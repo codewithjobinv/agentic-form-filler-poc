@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Confirm Plan</title>
+    <style>
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        input[type="text"] { width: 100%; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <h1>Review Agent Plan</h1>
+    <form action="/execute" method="post">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field</th>
+                    <th>Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="entry : ${plan}">
+                    <td th:text="${entry.label}"></td>
+                    <td>
+                        <input type="text" th:name="${entry.selector}" th:value="${entry.value}" />
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <br/>
+        <button type="submit">Confirm & Fill</button>
+    </form>
+</body>
+</html>
