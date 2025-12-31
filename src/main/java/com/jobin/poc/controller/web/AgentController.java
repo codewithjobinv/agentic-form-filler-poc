@@ -29,8 +29,8 @@ public class AgentController {
     public String start(HttpSession session) {
         // Plan
         // Hardcoded URL and profile for now
-        String url = "http://localhost:3000/";
-        // String url = "https://aarpn.com/index.php/dummy-application-form/";
+        // String url = "http://localhost:3000/";
+        String url = "https://aarpn.com/index.php/dummy-application-form/";
         var mapping = formAgent.plan(url, "profile.json");
         session.setAttribute("plan", mapping);
         return "redirect:/confirm";

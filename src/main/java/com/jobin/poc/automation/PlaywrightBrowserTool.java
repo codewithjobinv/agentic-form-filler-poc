@@ -24,15 +24,23 @@ public class PlaywrightBrowserTool implements BrowserTool {
         playwright = Playwright.create();
 
         browser = playwright.chromium().launch(
-                new BrowserType.LaunchOptions()
-                        .setHeadless(false) // IMPORTANT: visible browser
-        );
+                    new BrowserType.LaunchOptions()
+                            .setHeadless(true) // IMPORTANT: Match DebugInspector
+            );
 
-        BrowserContext context = browser.newContext();
-        page = context.newPage();
+            BrowserContext context = browser.newContext();
+            page = context.newPage();
+            
+            // Listen to console logs
+            page.onConsoleMessage(msg -> System.out.println("Browser Console: " + msg.text()));
 
-        page.navigate(url);
+            page.navigate(url);
         System.out.println("Opened browser at: " + url);
+        try {
+            page.waitForSelector("form", new Page.WaitForSelectorOptions().setTimeout(5000));
+        } catch (Exception e) {
+            System.out.println("No form tag found or timeout.");
+        }
     }
 
     @Override
@@ -43,11 +51,13 @@ public class PlaywrightBrowserTool implements BrowserTool {
 
         System.out.println("Extracting form fields using Playwright...");
 
-        return (List<Map<String, Object>>) page.evaluate("""
+        List<Map<String, Object>> fields = (List<Map<String, Object>>) page.evaluate("""
             () => {
               const elements = Array.from(
                 document.querySelectorAll('input, select, textarea')
               );
+              
+              console.log('JS: Found ' + elements.length + ' elements');
 
               return elements.map(el => {
                 let label = '';
@@ -97,6 +107,16 @@ public class PlaywrightBrowserTool implements BrowserTool {
               });
             }
         """);
+        
+        System.out.println("DEBUG: Extracted " + fields.size() + " fields.");
+         for (Map<String, Object> field : fields) {
+             String label = (String) field.get("label");
+             String selector = (String) field.get("selector");
+             String type = (String) field.get("type");
+             System.out.println("DEBUG: Field: " + selector + " (" + type + ") -> " + label);
+         }
+         
+         return fields;
     }
 
     @Override

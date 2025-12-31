@@ -3,6 +3,8 @@ spring:
     name: poc
   thymeleaf:
     cache: false
+  config:
+    import: "optional:classpath:application-local.yml"
   ai:
     openai:
       api-key: ${GOOGLE_AI_API_KEY}
@@ -10,6 +12,7 @@ spring:
       chat:
         options:
           model: gemini-2.5-flash #gemini-2.0-flash-exp
+          # model: gemini-1.5-flash
           
 
 app:

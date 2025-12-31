@@ -11,6 +11,9 @@ public class DebugInspector {
             page.navigate("https://aarpn.com/index.php/dummy-application-form/");
             
             System.out.println("Page Title: " + page.title());
+
+            // Listen to console logs from browser
+            page.onConsoleMessage(msg -> System.out.println("Browser Log: " + msg.text()));
             
             // Check for frames
             List<Frame> frames = page.frames();
@@ -38,8 +41,16 @@ public class DebugInspector {
             // Dump all text to check for DoB
             String content = page.content();
             if (content.contains("Date of Birth")) {
-                System.out.println("FOUND 'Date of Birth' in HTML content.");
-            } else if (content.contains("DoB")) {
+            System.out.println("FOUND 'Date of Birth' in HTML content.");
+            // Print the HTML around it
+            Object html = page.evaluate("""
+                () => {
+                    const el = Array.from(document.querySelectorAll('*')).find(e => e.innerText && e.innerText.includes('Date of Birth'));
+                    return el ? el.outerHTML : 'Not found in DOM';
+                }
+            """);
+            System.out.println("HTML around 'Date of Birth': " + html);
+        } else if (content.contains("DoB")) {
                 System.out.println("FOUND 'DoB' in HTML content.");
             } else {
                 System.out.println("DID NOT FIND 'Date of Birth' or 'DoB' in HTML content.");
